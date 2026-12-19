@@ -1909,6 +1909,109 @@ function initControls() {
   });
 }
 
+// ---------- vendor list (digital PDFs, sold through an external hosted checkout) ----------
+// Tiers live in vendors.json so the owner can change prices and tiers without touching code.
+// Payment and PDF delivery are the hosted checkout's job (Payhip / Gumroad / Stripe Payment Link):
+// this site never collects card details, and a vendor list never enters the clothing cart — the
+// cart's stock, size and bulk-tier logic would all misread a digital product.
+const VENDOR_FALLBACK_IG = "https://instagram.com/paidoffclothes";
+
+// Every string here comes from a hand-edited file and goes into innerHTML, so it is escaped.
+function escHtml(s) {
+  return String(s ?? "").replace(/[&<>"']/g, (c) => (
+    { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]
+  ));
+}
+
+// Only an https:// link counts as a checkout. Anything else (a typo, a javascript: URL, an
+// http:// page that would carry payment in the clear) is treated as "not on sale yet".
+function safeCheckoutUrl(raw) {
+  const s = String(raw ?? "").trim();
+  if (!s) return "";
+  try {
+    const u = new URL(s);
+    if (u.protocol === "https:") return u.href;
+  } catch (_) { /* fall through */ }
+  console.warn(`[vendors] ignoring checkoutUrl "${s}" — it must be a full https:// link.`);
+  return "";
+}
+
+function validateVendors(doc) {
+  const tiers = Array.isArray(doc.tiers) ? doc.tiers : [];
+  const seen = new Set();
+  if (!tiers.length) console.warn("[vendors] vendors.json has no tiers — the Vendor List section will be empty.");
+  tiers.forEach((t, i) => {
+    const label = t.id || t.name || `#${i + 1}`;
+    if (!t.id) console.warn(`[vendors] tier ${label} has no id.`);
+    else if (seen.has(t.id)) console.warn(`[vendors] duplicate tier id "${t.id}".`);
+    seen.add(t.id);
+    if (!t.name) console.warn(`[vendors] tier ${label} has no name.`);
+    if (typeof t.price !== "number" || !Number.isFinite(t.price) || t.price < 0) {
+      console.warn(`[vendors] tier ${label} has a non-numeric or negative price (${JSON.stringify(t.price)}).`);
+    }
+  });
+  const stillPlaceholder = tiers.filter((t) => isPlaceholderPrice(t, doc)).map((t) => t.id || t.name);
+  if (stillPlaceholder.length) {
+    console.warn(`[vendors] placeholder prices still on: ${stillPlaceholder.join(", ")}.`);
+  }
+}
+
+// A tier's own placeholderPrice wins; without one it follows the file-wide pricesArePlaceholders,
+// so a single real price can go live while the rest stay tagged.
+function isPlaceholderPrice(t, doc) {
+  return typeof t.placeholderPrice === "boolean" ? t.placeholderPrice : Boolean(doc.pricesArePlaceholders);
+}
+
+function vendorActionHtml(t, igUrl) {
+  const url = safeCheckoutUrl(t.checkoutUrl);
+  if (url) {
+    return `<a href="${escHtml(url)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary vendor-buy">Buy PDF</a>`;
+  }
+  if (t.comingSoon) {
+    return `<button type="button" class="btn btn-outline vendor-buy" disabled>Coming soon</button>`;
+  }
+  return `<a href="${escHtml(igUrl)}" target="_blank" rel="noopener" class="btn btn-outline vendor-buy">DM on Instagram to buy</a>`;
+}
+
+async function renderVendors() {
+  const wrap = document.getElementById("vendor-tiers");
+  if (!wrap) return;
+  let doc;
+  try {
+    const res = await fetch("vendors.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    doc = await res.json();
+  } catch (err) {
+    console.error(`[vendors] couldn't load vendors.json (${err.message}). Run the site through server.py.`);
+    wrap.innerHTML = `<p class="empty-state">Vendor lists are coming soon.</p>`;
+    return;
+  }
+  validateVendors(doc);
+
+  const igUrl = safeCheckoutUrl(doc.instagramUrl) || VENDOR_FALLBACK_IG;
+  const tiers = Array.isArray(doc.tiers) ? doc.tiers : [];
+
+  wrap.innerHTML = tiers.map((t) => {
+    const price = typeof t.price === "number" && Number.isFinite(t.price) ? money(t.price) : "—";
+    const includes = Array.isArray(t.includes) ? t.includes : [];
+    return `
+      <article class="vendor-card tilt ${t.highlight ? "is-highlight" : ""} ${t.image ? "has-image" : ""}" data-tilt-max="4">
+        ${t.highlight ? `<span class="vendor-flag">best value</span>` : ""}
+        ${t.image ? `<div class="vendor-cover"><img src="${escHtml(t.image)}" alt="${escHtml(t.name)} cover" width="941" height="1672" loading="lazy" decoding="async"></div>` : ""}
+        <p class="vendor-format">PDF download</p>
+        <h3 class="vendor-name">${escHtml(t.name)}</h3>
+        ${t.tagline ? `<p class="vendor-tagline">${escHtml(t.tagline)}</p>` : ""}
+        <p class="vendor-price">${price}${isPlaceholderPrice(t, doc) ? `<span class="vendor-placeholder">placeholder</span>` : ""}</p>
+        ${t.description ? `<p class="vendor-desc">${escHtml(t.description)}</p>` : ""}
+        ${includes.length ? `<ul class="vendor-includes">${includes.map((x) => `<li>${escHtml(x)}</li>`).join("")}</ul>` : ""}
+        <div class="vendor-action">${vendorActionHtml(t, igUrl)}</div>
+      </article>
+    `;
+  }).join("");
+
+  initTilt();
+}
+
 // ---------- social follow pill (tap-to-expand for touch devices) ----------
 function initSocialToggle() {
   const toggle = document.getElementById("social-toggle");
@@ -1992,6 +2095,8 @@ document.addEventListener("DOMContentLoaded", async () => {
   renderSizeFilter();
   renderProducts();
   initVouchFooter();
+  // Independent of products and pricing, and nothing waits on it.
+  renderVendors();
   loadCart();
   updateCartBadge();
   initModal();

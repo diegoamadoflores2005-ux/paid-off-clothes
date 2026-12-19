@@ -315,6 +315,28 @@ Rules the nudge obeys, all of which have a test in the browser console history:
   ("Belts" → "belt"); `bulkPlural()` re-pluralises. Set `bulkNoun` in `pricing.json` for anything
   that rule gets wrong.
 
+## Vendor List (digital PDFs)
+
+`#vendors` sells supplier contact lists as PDF tiers. [vendors.json](vendors.json) holds the tiers
+(`id`, `name`, `tagline`, `description`, `includes[]`, `price`, `checkoutUrl`, `comingSoon`,
+`highlight`) plus `pricesArePlaceholders` and `instagramUrl`; its `_README` documents each field.
+
+- **Payment and delivery are external.** Each tier's button opens its `checkoutUrl` (Payhip, Gumroad
+  or a Stripe Payment Link) in a new tab; that service charges and sends the PDF. No card fields,
+  no `/api/order`, and nothing is added to the cart, whose stock/size/bulk logic would misread a
+  digital product.
+- `safeCheckoutUrl()` accepts only `https://` links; anything else is ignored with a console warning
+  and the tier falls back to "Coming soon" (`comingSoon: true`) or "DM on Instagram to buy".
+- `pricesArePlaceholders: true` tags every price "placeholder" in warning orange and warns in the
+  console, so made-up prices can't pass for real ones. Set it to `false` once real prices are in.
+- All strings from the file go through `escHtml()` before `innerHTML`.
+- Per tier, optional `image` (cover shown at the card top in a 4:5 `object-fit: cover` frame,
+  centred) and `placeholderPrice` (overrides `pricesArePlaceholders` for that tier, via
+  `isPlaceholderPrice()`). Shoes is live: real $20 price, cover `images/vendor-shoes.jpg`,
+  checkout `https://payhip.com/b/K9NX5`.
+- The disclaimer under the cards (contact info only, no guarantees about any vendor, sales final)
+  is in `index.html`; keep it when restyling.
+
 ## Shipping
 
 Rates are weight-based, configured in the "EDIT THIS: shipping" block at the top of

@@ -14,7 +14,7 @@
      are parsed. -->
 <link rel="icon" href="images/favicon.png" type="image/png" />
 <link rel="stylesheet" href="fonts/fonts.css?v=1" />
-<link rel="stylesheet" href="styles.css?v=68" />
+<link rel="stylesheet" href="styles.css?v=69" />
 </head>
 <body>
 
@@ -52,6 +52,7 @@
   <div class="wrap header-inner">
     <a href="#" class="logo" aria-label="Paid Off Clothes">PAIDOFFCLOTHES<span class="dot">.</span></a>
     <nav class="nav">
+      <a href="#vendors" class="nav-link tilt" data-tilt-max="6">Vendor List</a>
       <a href="#stock" class="nav-link tilt" data-tilt-max="6">Shop</a>
       <a href="#how" class="nav-link tilt" data-tilt-max="6">How It Works</a>
     </nav>
@@ -148,6 +149,26 @@
       <!-- product cards injected by script.js -->
     </div>
     <p class="empty-state" id="empty-state" hidden>Nothing matches that search — try another category, size, or price range.</p>
+  </div>
+</section>
+
+<!-- vendor list: digital PDFs sold through an external hosted checkout (Payhip/Gumroad/Stripe), never
+     the clothing cart. Tiers come from vendors.json; see renderVendors() in script.js. -->
+<section id="vendors" class="vendors">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="eyebrow">Digital · PDF</p>
+      <h2>Vendor List</h2>
+      <p class="section-note">The plug, on paper. The suppliers I buy from, as a PDF you keep. Checkout and download happen on a secure hosted page.</p>
+    </div>
+    <div class="vendor-tiers" id="vendor-tiers">
+      <!-- tier cards injected by script.js from vendors.json -->
+    </div>
+    <p class="vendor-disclaimer">
+      Vendor lists are supplier and business contact info only. These are independent businesses I don't own or control,
+      so there are no guarantees about any vendor's stock, pricing, quality, shipping or conduct. Do your own checks before
+      you pay anyone. Digital product, so all sales are final.
+    </p>
   </div>
 </section>
 
@@ -425,7 +446,7 @@
 
 
 
-<script src="script.js?v=68"></script>
+<script src="script.js?v=69"></script>
 </body>
 </html>
 

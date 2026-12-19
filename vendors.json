@@ -1,0 +1,85 @@
+{
+  "_README": [
+    "Vendor List tiers: the digital PDF products sold in the 'Vendor List' section of the site.",
+    "Edit this file and reload; no code changes needed. Check the browser console after editing: a bad edit warns there.",
+    "",
+    "Payment and delivery happen OFF this site. Each tier links to a hosted checkout (Payhip, Gumroad, or a Stripe Payment Link)",
+    "that takes the money and sends the PDF. This site never sees card details and never puts a vendor list in the clothing cart.",
+    "",
+    "Top-level fields:",
+    "  pricesArePlaceholders  true while the prices below are made-up examples. The site tags every price 'placeholder'",
+    "                         and the console warns. Set to false once the real prices are in.",
+    "                         A tier's own placeholderPrice overrides this for that tier.",
+    "  instagramUrl           where 'DM on Instagram to buy' links.",
+    "",
+    "Each tier:",
+    "  id           permanent short key. Never change or reuse one.",
+    "  name         card title, e.g. 'Shoe Vendors'.",
+    "  tagline      one short line under the title.",
+    "  description  a sentence or two on what the list is.",
+    "  includes     bullet points: what's in the PDF.",
+    "  price        number, in USD. Shown as $X.XX.",
+    "  checkoutUrl  the hosted checkout link, must start with https://. Empty string = not on sale yet.",
+    "  comingSoon   only matters while checkoutUrl is empty. true = button reads 'Coming soon' (disabled);",
+    "               false = button reads 'DM on Instagram to buy' and opens instagramUrl.",
+    "  highlight    true marks the card as the best-value pick (one tier at most looks best).",
+    "  image        optional. Cover picture shown at the top of the card, e.g. 'images/vendor-shoes.jpg'.",
+    "               Shown in a 4:5 frame, centred; keep the artwork in the middle of the picture. Leave it out for no picture.",
+    "  placeholderPrice  optional. false = this tier's price is real (no 'placeholder' tag); true = always tagged.",
+    "                    Leave it out to follow pricesArePlaceholders.",
+    "",
+    "To add a tier, copy one block and give it a new id. To remove one, delete its block. Order here is display order."
+  ],
+  "pricesArePlaceholders": true,
+  "instagramUrl": "https://instagram.com/paidoffclothes",
+  "tiers": [
+    {
+      "id": "shoes",
+      "name": "Shoe Vendors",
+      "tagline": "1 vendor · china-based shoe supplier",
+      "description": "The shoe supplier I use, with their contact details. Pay at checkout and the PDF is emailed to you.",
+      "includes": [
+        "Contact details for 1 China-based shoe supplier",
+        "Pricing around $45–$80 a pair, 1-piece minimum",
+        "Delivery in about 2–3 weeks",
+        "Pays by card, PayPal or Apple Pay"
+      ],
+      "price": 20,
+      "image": "images/vendor-shoes.jpg",
+      "placeholderPrice": false,
+      "checkoutUrl": "https://payhip.com/b/K9NX5",
+      "comingSoon": true,
+      "highlight": false
+    },
+    {
+      "id": "clothes",
+      "name": "Clothing Vendors",
+      "tagline": "tees, belts, bags + more",
+      "description": "The suppliers behind the clothing and accessories in the shop, with contact details for each.",
+      "includes": [
+        "Supplier contacts for tees, belts, bags and accessories",
+        "What each vendor carries",
+        "Ordering notes: minimums, shipping, payment methods"
+      ],
+      "price": 25,
+      "checkoutUrl": "",
+      "comingSoon": true,
+      "highlight": false
+    },
+    {
+      "id": "all-in-one",
+      "name": "All-in-One Bundle",
+      "tagline": "every list, one pdf",
+      "description": "Every vendor list in one PDF: footwear, clothing and accessories.",
+      "includes": [
+        "Everything in the Shoe Vendors list",
+        "Everything in the Clothing Vendors list",
+        "One PDF instead of two, for less than both"
+      ],
+      "price": 40,
+      "checkoutUrl": "",
+      "comingSoon": true,
+      "highlight": true
+    }
+  ]
+}

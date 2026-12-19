@@ -800,6 +800,131 @@ h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; margin: 0; }
 .card-cta:hover { color: var(--white); border-color: var(--gray-500); }
 .card-cta svg { flex-shrink: 0; }
 
+/* ---------- vendor list (digital PDF tiers) ---------- */
+.vendors { padding: 100px 0; border-bottom: 1px solid var(--gray-900); }
+.vendors .section-head .eyebrow { margin-bottom: 12px; }
+
+.vendor-tiers {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+  align-items: stretch;
+}
+
+.vendor-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: var(--gray-950);
+  border: 1px solid var(--gray-900);
+  border-radius: var(--radius);
+  padding: 28px 24px 24px;
+}
+/* Optional cover picture. Bleeds to the card edges (negative margins cancel the card padding) in a
+   fixed 4:5 frame, so a tall phone-sized cover is cropped top and bottom only. The artwork sits in
+   the middle band, which object-position: center keeps whole. aspect-ratio reserves the height
+   before the image loads. */
+.vendor-cover {
+  margin: -28px -24px 22px;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--black);
+}
+.vendor-cover img { width: 100%; height: 100%; object-fit: cover; object-position: center; display: block; }
+
+.vendor-card.is-highlight { border-color: var(--gray-700); background: var(--gray-900); }
+
+.vendor-flag {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--black);
+}
+
+.vendor-format {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--gray-500);
+  margin: 0;
+}
+
+.vendor-name { color: var(--white); font-size: 22px; margin: 12px 0 4px; }
+.vendor-tagline { color: var(--gray-500); font-size: 14px; margin: 0; }
+
+.vendor-price {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 30px;
+  color: var(--white);
+  margin: 22px 0 16px;
+}
+
+/* Visible on purpose: a made-up price must not pass for a real one. */
+.vendor-placeholder {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px dashed #f0a84a;
+  color: #f0a84a; /* same warning orange as .card-brand-missing */
+}
+
+.vendor-desc { color: var(--gray-300); font-size: 14px; line-height: 1.6; margin: 0 0 16px; }
+
+.vendor-includes {
+  list-style: none;
+  padding: 16px 0 0;
+  margin: 0 0 24px;
+  border-top: 1px solid var(--gray-800);
+  display: grid;
+  gap: 10px;
+}
+.vendor-includes li {
+  position: relative;
+  padding-left: 20px;
+  color: var(--gray-300);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.vendor-includes li::before {
+  content: "→";
+  position: absolute;
+  left: 0;
+  color: var(--gray-500);
+  font-family: 'JetBrains Mono', monospace;
+}
+
+/* margin-top: auto pins the button to the card's foot, so buttons line up across tiers whose
+   bullet lists differ in length. */
+.vendor-action { margin-top: auto; }
+.vendor-buy { display: block; width: 100%; text-align: center; text-decoration: none; }
+
+.vendor-disclaimer {
+  max-width: 720px;
+  margin: 32px 0 0;
+  color: var(--gray-500);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+@media (max-width: 640px) {
+  .vendors { padding: 56px 0; }
+}
+
 /* ---------- how it works ---------- */
 .steps {
   display: grid;
